@@ -39,6 +39,7 @@ release:
   github:
     owner: multi-medium
     name: vault-mcp
+  replace_existing_artifacts: true
 
 # Homebrew: uncomment once the repository multi-medium/homebrew-tap exists and the
 # HOMEBREW_TAP_TOKEN secret is set (see release.yml).
