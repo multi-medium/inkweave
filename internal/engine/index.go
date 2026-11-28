@@ -13,9 +13,9 @@ import (
 	"strings"
 	"sync"
 
-	"vaultmcp/internal/embed"
-	"vaultmcp/internal/note"
-	"vaultmcp/internal/vault"
+	"github.com/multi-medium/vault-mcp/internal/embed"
+	"github.com/multi-medium/vault-mcp/internal/note"
+	"github.com/multi-medium/vault-mcp/internal/vault"
 )
 
 const indexVersion = 1

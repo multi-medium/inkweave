@@ -1,10 +1,39 @@
 # vaultmcp
 
-A single Go binary that lets an agent read and edit an [Obsidian](https://obsidian.md) vault without dragging whole notes into the context window, and without overwriting a file it has not just read.
+[![CI](https://github.com/multi-medium/vault-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/multi-medium/vault-mcp/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/multi-medium/vault-mcp)](https://github.com/multi-medium/vault-mcp/releases)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
-Search is hybrid: keyword ranking (BM25) plus embeddings from any OpenAI-compatible endpoint. Moves and renames rewrite `[[wikilinks]]`. Writes are atomic, scoped, and checked against an etag.
+**Let an AI agent work in your [Obsidian](https://obsidian.md) vault without flooding its context window and without overwriting your notes.**
 
-One process serves one vault. A second vault is a second process, with its own index and its own permissions. There is no database to run and no dependency beyond the Go standard library.
+vaultmcp is an [MCP](https://modelcontextprotocol.io) server in a single Go binary. No Node, no Python, no Obsidian plugin, no database. Point it at a folder of Markdown files and connect Claude Code, Claude Desktop, Cursor, or any MCP client.
+
+- **Frugal.** Search returns a snippet, the heading path and the neighbouring links. The agent then asks for an outline, then for one section. It never has to pull whole notes to find an answer.
+- **Safe to write.** Overwrites need the etag from `read_note`. Inexact edits are rejected. Deletes go to `.trash`. Moves rewrite `[[wikilinks]]` and can be previewed with `dry_run`. Writes can be limited to chosen folders.
+- **Local by default.** Hybrid search (BM25 plus embeddings) works with LM Studio, Ollama, llama.cpp, vLLM, or any OpenAI-compatible endpoint. If the embedding server is down, keyword search keeps working.
+- **Made for real vaults.** Accent-insensitive search with English and French stopwords, a link graph, and a `vault_audit` tool that finds broken links, duplicates and orphans.
+
+## Install
+
+Download the binary for your system from the [Releases page](https://github.com/multi-medium/vault-mcp/releases), unpack it, and put it on your `PATH`. Or, with Go 1.22 or later:
+
+```bash
+go install github.com/multi-medium/vault-mcp/cmd/vaultmcp@latest
+```
+
+Check it against your vault before wiring a client:
+
+```bash
+vaultmcp --vault "$HOME/notes" --no-embed --info
+```
+
+Then connect it, for example to Claude Code:
+
+```bash
+claude mcp add notes -- vaultmcp --vault "$HOME/notes" --write-scope "Inbox,Drafts"
+```
+
+More client examples, every flag and the full tool list are below.
 
 ## What it is for
 
@@ -15,6 +44,8 @@ They read too much. A search that returns full notes burns the context window on
 They write too boldly. Replacing a note from memory clobbers edits made in Obsidian a minute earlier. Overwrite requires the etag from `read_note`. An inexact edit is rejected when the text is missing or appears twice. Delete moves the file to `.trash`. A reorganisation can be previewed with `dry_run` before any wikilink is rewritten.
 
 Keyword search keeps working when the embedding server is down. Missing vectors are filled in when it comes back. Changing `--embed-model` re-embeds the vault; identical chunks are not embedded twice, including across restarts.
+
+One process serves one vault. A second vault is a second process, with its own index and its own permissions.
 
 ## Layout
 
@@ -34,7 +65,7 @@ Stdout is reserved for JSON-RPC. Logs go to stderr.
 - A folder of Markdown files (an Obsidian vault, or any tree that uses `[[wikilinks]]`)
 - Optional: an embeddings server that implements `POST /v1/embeddings`
 
-## Build
+## Build from source
 
 ```bash
 go build -trimpath -o vaultmcp ./cmd/vaultmcp
@@ -206,8 +237,12 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Se
 
 ## License
 
-Copyright (C) 2026 the vaultmcp authors.
+Copyright (C) 2026 MultiMedium.
 
 Licensed under the GNU Affero General Public License, version 3 or later. See [LICENSE](LICENSE).
 
-The Affero clause matters if you run a modified copy as a network service: users of that service must be able to get the corresponding source. Replace the copyright line above with the name you want on the project before you publish it.
+The Affero clause matters if you run a modified copy as a network service: users of that service must be able to get the corresponding source.
+
+## Author
+
+vaultmcp is built and maintained by [MultiMedium](https://github.com/multi-medium), an independent consultancy for product, software and AI automation. If you want agents working reliably on your team's knowledge base, [get in touch](https://github.com/multi-medium).

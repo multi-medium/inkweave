@@ -15,13 +15,13 @@ import (
 	"strings"
 	"syscall"
 
-	"vaultmcp/internal/embed"
-	"vaultmcp/internal/engine"
-	"vaultmcp/internal/mcp"
-	"vaultmcp/internal/vault"
+	"github.com/multi-medium/vault-mcp/internal/embed"
+	"github.com/multi-medium/vault-mcp/internal/engine"
+	"github.com/multi-medium/vault-mcp/internal/mcp"
+	"github.com/multi-medium/vault-mcp/internal/vault"
 )
 
-const version = "0.1.0"
+var version = "0.1.0" // overridden at release time with -ldflags "-X main.version=..."
 
 func env(k, def string) string {
 	if v := os.Getenv(k); v != "" {

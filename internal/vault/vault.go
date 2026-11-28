@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	"vaultmcp/internal/note"
+	"github.com/multi-medium/vault-mcp/internal/note"
 )
 
 // ---------------------------------------------------------------------------

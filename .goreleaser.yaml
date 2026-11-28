@@ -1,0 +1,55 @@
+version: 2
+
+project_name: vaultmcp
+
+before:
+  hooks:
+    - go mod tidy
+    - go test ./...
+
+builds:
+  - id: vaultmcp
+    main: ./cmd/vaultmcp
+    binary: vaultmcp
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [LICENSE, README.md, CHANGELOG.md]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  use: github
+  filters:
+    exclude: ["^docs:", "^test:", "^ci:"]
+
+release:
+  github:
+    owner: multi-medium
+    name: vault-mcp
+
+# Homebrew: uncomment once the repository multi-medium/homebrew-tap exists and the
+# HOMEBREW_TAP_TOKEN secret is set (see release.yml).
+# brews:
+#   - name: vaultmcp
+#     repository:
+#       owner: multi-medium
+#       name: homebrew-tap
+#       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+#     homepage: https://github.com/multi-medium/vault-mcp
+#     description: MCP server that lets an AI agent read and edit an Obsidian vault safely
+#     license: AGPL-3.0-or-later
+#     test: |
+#       system "#{bin}/vaultmcp", "--version"

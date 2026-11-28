@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"vaultmcp/internal/mcp"
-	"vaultmcp/internal/note"
-	"vaultmcp/internal/vault"
+	"github.com/multi-medium/vault-mcp/internal/mcp"
+	"github.com/multi-medium/vault-mcp/internal/note"
+	"github.com/multi-medium/vault-mcp/internal/vault"
 )
 
 // Instructions is the MCP client hint for how to use the tools.
