@@ -1,0 +1,4 @@
+/vaultmcp
+*.gob
+*.tmp
+.DS_Store
