@@ -400,6 +400,12 @@ func TestGitCommit(t *testing.T) {
 		return string(out)
 	}
 	run("init", "-q")
+	// The commit made by the engine inherits the process environment, not the
+	// helper's, so the identity must live in the repository itself (CI runners
+	// have no global git identity).
+	run("config", "user.name", "vaultmcp test")
+	run("config", "user.email", "test@example.invalid")
+	run("config", "commit.gpgsign", "false")
 	run("add", "-A")
 	run("commit", "-q", "-m", "init")
 	e.V.GitCommit = true
