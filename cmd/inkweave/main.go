@@ -23,11 +23,26 @@ import (
 
 var version = "0.1.0" // overridden at release time with -ldflags "-X main.version=..."
 
-// env reads a setting. A value left as "${...}" comes from a plugin host that
-// does not fill in user settings (Codex, ChatGPT): it counts as unset.
+// pluginOption maps a setting to the variable the Claude plugin sets for it:
+// the plugin directory accepts only CLAUDE_PLUGIN_OPTION_<userConfig key>.
+var pluginOption = map[string]string{
+	"VAULT_PATH":        "CLAUDE_PLUGIN_OPTION_VAULT_PATH",
+	"VAULT_WRITE_SCOPE": "CLAUDE_PLUGIN_OPTION_WRITE_SCOPE",
+	"EMBED_URL":         "CLAUDE_PLUGIN_OPTION_EMBEDDINGS",
+	"EMBED_MODEL":       "CLAUDE_PLUGIN_OPTION_EMBED_MODEL",
+}
+
+// env reads a setting from its own variable, else from the plugin option
+// for it. A value left as "${...}" comes from a plugin host that does not
+// fill in user settings (Codex, ChatGPT): it counts as unset.
 func env(k, def string) string {
-	if v := strings.TrimSpace(os.Getenv(k)); v != "" && !strings.HasPrefix(v, "${") {
-		return v
+	for _, name := range []string{k, pluginOption[k]} {
+		if name == "" {
+			continue
+		}
+		if v := strings.TrimSpace(os.Getenv(name)); v != "" && !strings.HasPrefix(v, "${") {
+			return v
+		}
 	}
 	return def
 }

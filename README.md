@@ -28,10 +28,10 @@ There is nothing to fill in. Inkweave uses the vault open in Obsidian and, for s
 |---|---|
 | Notes folder | Empty: the vault open in Obsidian. Pick a folder to use another one. |
 | Folders Claude may edit | Empty: the whole vault. `Inbox,Drafts` limits writes to those folders. |
-| Search by meaning | `auto`: LM Studio, then Ollama. Choose one of them, or `off` for keyword search only. |
+| Search by meaning | `auto`: LM Studio, then Ollama. Type `lmstudio` or `ollama` to choose one, or `off` for keyword search only. |
 | Embedding model | Empty: the embedding model installed in LM Studio or Ollama. |
 
-The plugin needs [Node.js](https://nodejs.org) 18 or later: it downloads the server with `npx` the first time it starts.
+The plugin needs [Node.js](https://nodejs.org) 18 or later: it downloads the server with `npx` the first time it starts. It runs in Claude Code and Cowork; claude.ai in the browser cannot start a server on your computer.
 
 #### Search by meaning
 

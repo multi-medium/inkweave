@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.1
+
+Plugin packaging that follows the Claude plugin directory rules. The server behaves as in 0.3.0.
+
+- The plugin passes its settings as `CLAUDE_PLUGIN_OPTION_VAULT_PATH`, `…_WRITE_SCOPE`, `…_EMBEDDINGS` and `…_EMBED_MODEL`, the only names the directory accepts. The server reads them as well as `VAULT_PATH`, `VAULT_WRITE_SCOPE`, `EMBED_URL` and `EMBED_MODEL`, which keep working and take precedence.
+- Every plugin setting has a default, so the server also starts in Cowork, which skips a server whose settings have none.
+- "Search by meaning" is a text setting (`auto`, `lmstudio`, `ollama` or `off`) instead of a list of choices, which the directory refuses when passed to a server.
+- Removed the `network` field from `plugin.json`: the directory accepts it only from Verified organizations.
+- The release fails when the npm package declares dependencies or install scripts: `npx @multi-medium/inkweave@<version>` runs only the published, provenance-signed package.
+
 ## 0.3.0
 
 vaultmcp becomes **Inkweave**, ready for the Claude plugin directory, with nothing to configure.

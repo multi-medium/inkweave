@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: release-${{ github.ref }}
@@ -29,6 +30,13 @@ jobs:
           jq -e --arg v "$v" '.version == $v and (.mcpServers.inkweave.args | index("@multi-medium/inkweave@" + $v) != null)' \
             plugin/.claude-plugin/plugin.json >/dev/null \
             || { echo "::error::plugin/.claude-plugin/plugin.json must have version $v and run @multi-medium/inkweave@$v"; exit 1; }
+      # The plugin directory cannot pin a launcher's dependencies for an unverified
+      # publisher (no lockfile allowed), so the npm package must have none.
+      - name: Check that the npm package has no dependencies
+        run: |
+          jq -e '[.dependencies, .optionalDependencies, .peerDependencies, .bundleDependencies, .scripts] | all(. == null)' \
+            packaging/npm/package.json >/dev/null \
+            || { echo "::error::packaging/npm/package.json must declare no dependencies and no install scripts"; exit 1; }
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22"

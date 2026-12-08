@@ -1,6 +1,6 @@
 {
   "name": "inkweave",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Let Claude search, read and safely edit your Obsidian notes, locally, without flooding its context window.",
   "author": {
     "name": "MultiMedium",
@@ -19,18 +19,13 @@
     "knowledge-base",
     "local"
   ],
-  "network": {
-    "hosts": [
-      "registry.npmjs.org",
-      "127.0.0.1"
-    ]
-  },
   "userConfig": {
     "vault_path": {
       "type": "directory",
       "title": "Notes folder",
       "description": "Your Obsidian vault. Leave empty to use the vault open in Obsidian.",
-      "required": false
+      "required": false,
+      "default": ""
     },
     "write_scope": {
       "type": "string",
@@ -42,13 +37,7 @@
     "embeddings": {
       "type": "string",
       "title": "Search by meaning",
-      "description": "auto finds LM Studio or Ollama on this computer. Choose off for keyword search only.",
-      "options": [
-        "auto",
-        "lmstudio",
-        "ollama",
-        "off"
-      ],
+      "description": "Leave auto to use LM Studio or Ollama on this computer. Or type lmstudio, ollama, or off for keyword search only.",
       "required": false,
       "default": "auto"
     },
@@ -65,13 +54,13 @@
       "command": "npx",
       "args": [
         "-y",
-        "@multi-medium/inkweave@0.3.0"
+        "@multi-medium/inkweave@0.3.1"
       ],
       "env": {
-        "VAULT_PATH": "${user_config.vault_path}",
-        "VAULT_WRITE_SCOPE": "${user_config.write_scope}",
-        "EMBED_URL": "${user_config.embeddings}",
-        "EMBED_MODEL": "${user_config.embed_model}"
+        "CLAUDE_PLUGIN_OPTION_VAULT_PATH": "${user_config.vault_path}",
+        "CLAUDE_PLUGIN_OPTION_WRITE_SCOPE": "${user_config.write_scope}",
+        "CLAUDE_PLUGIN_OPTION_EMBEDDINGS": "${user_config.embeddings}",
+        "CLAUDE_PLUGIN_OPTION_EMBED_MODEL": "${user_config.embed_model}"
       }
     }
   }
