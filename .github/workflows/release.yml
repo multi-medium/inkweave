@@ -57,7 +57,7 @@ jobs:
             exit 0
           fi
           scripts/pack-npm.sh "$v" dist/npm
-          npm publish dist/npm --access public --provenance
+          npm publish ./dist/npm --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
