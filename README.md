@@ -13,6 +13,27 @@ vaultmcp is an [MCP](https://modelcontextprotocol.io) server in a single Go bina
 - **Local by default.** Hybrid search (BM25 plus embeddings) works with LM Studio, Ollama, llama.cpp, vLLM, or any OpenAI-compatible endpoint. If the embedding server is down, keyword search keeps working.
 - **Made for real vaults.** Accent-insensitive search with English and French stopwords, a link graph, and a `vault_audit` tool that finds broken links, duplicates and orphans.
 
+**Your AI agent, working in your Obsidian vault. Reads only what it needs. Never clobbers a note.**
+
+Ask Claude or Codex *"what did I decide about pricing last spring?"* and get an answer with links to the exact sections, without pasting notes into the chat, without opening Obsidian, and without sending your notes anywhere.
+
+### Install in Claude (Code, Desktop, Cowork)
+
+    /plugin install vaultmcp --marketplace multi-medium/vault-mcp
+
+Claude asks where your vault is. That's it.
+
+Other clients (Codex, Cursor, VS Code…): see [Connect a client](#connect-a-client).
+
+### What changes compared to what you use today
+
+| You use today | What goes wrong | With vaultmcp |
+|---|---|---|
+| Copy-pasting notes into the chat | Slow, partial, and the agent never sees the links | The agent searches the whole vault and cites `[[Note#Section]]` |
+| A filesystem MCP server | Reads whole files, `write_file` replaces a note with no check | Snippets first, one section at a time; overwrites need an etag, deletes go to `.trash` |
+| An Obsidian AI plugin | Locked inside Obsidian, one model, one chat box | Any MCP agent, in your terminal or editor, Obsidian closed |
+| Obsidian REST-API bridges | Obsidian must be running with a plugin | One local binary on a folder of Markdown |
+
 ## Install
 
 Download the binary for your system from the [Releases page](https://github.com/multi-medium/vault-mcp/releases), unpack it, and put it on your `PATH`. Or, with Go 1.22 or later:

@@ -1,0 +1,14 @@
+{
+  "name": "vaultmcp",
+  "version": "0.2.0",
+  "description": "Let Claude search, read and safely edit your Obsidian vault, locally, without flooding its context window.",
+  "author": {
+    "name": "MultiMedium",
+    "url": "https://github.com/multi-medium"
+  },
+  "homepage": "https://github.com/multi-medium/vault-mcp",
+  "repository": "https://github.com/multi-medium/vault-mcp",
+  "license": "AGPL-3.0-or-later",
+  "keywords": ["obsidian", "notes", "markdown", "knowledge-base", "mcp"],
+  "mcpServers": "https://github.com/multi-medium/vault-mcp/releases/latest/download/vaultmcp.mcpb"
+}

@@ -2,3 +2,4 @@
 *.gob
 *.tmp
 .DS_Store
+/dist/

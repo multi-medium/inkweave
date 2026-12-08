@@ -1,0 +1,17 @@
+{
+  "name": "multi-medium",
+  "owner": {
+    "name": "MultiMedium",
+    "url": "https://github.com/multi-medium"
+  },
+  "plugins": [
+    {
+      "name": "vaultmcp",
+      "source": "./plugin",
+      "description": "Let Claude search, read and safely edit your Obsidian vault, locally."
+    }
+  ],
+  "metadata": {
+    "description": "Local MCP tools by MultiMedium: let AI agents work safely in your Obsidian vault."
+  }
+}

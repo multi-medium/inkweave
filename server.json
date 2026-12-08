@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.multi-medium/vault-mcp",
+  "title": "vaultmcp (Obsidian)",
+  "description": "Search, read and safely edit an Obsidian vault, locally, without flooding the context.",
+  "repository": {
+    "url": "https://github.com/multi-medium/vault-mcp",
+    "source": "github"
+  },
+  "version": "0.0.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/multi-medium/vault-mcp/releases/download/v0.0.0/vaultmcp.mcpb",
+      "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "VAULT_PATH",
+          "description": "Folder that contains your Obsidian notes",
+          "isRequired": true,
+          "format": "filepath"
+        },
+        {
+          "name": "VAULT_WRITE_SCOPE",
+          "description": "Comma-separated folders the agent may edit; empty means the whole vault",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
