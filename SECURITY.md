@@ -1,6 +1,6 @@
 # Security
 
-vaultmcp runs as the user who launched it and can read and write that user's vault. Treat the binary, the MCP client, and the embedding endpoint as the same trust boundary.
+inkweave runs as the user who launched it and can read and write that user's vault. Treat the binary, the MCP client, and the embedding endpoint as the same trust boundary.
 
 ## What the process is allowed to do
 
@@ -11,4 +11,4 @@ vaultmcp runs as the user who launched it and can read and write that user's vau
 
 ## Reporting
 
-If you believe a path check, a write, or the embedding client can be made to touch data outside the vault, report it privately through the repository's security advisory flow once the project is published. Include the version (`vaultmcp --version`), the operating system, and a minimal vault that reproduces the issue. Do not include the contents of a real vault.
+If you believe a path check, a write, or the embedding client can be made to touch data outside the vault, report it privately through the repository's security advisory flow once the project is published. Include the version (`inkweave --version`), the operating system, and a minimal vault that reproduces the issue. Do not include the contents of a real vault.

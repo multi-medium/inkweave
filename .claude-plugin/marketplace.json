@@ -6,12 +6,12 @@
   },
   "plugins": [
     {
-      "name": "vaultmcp",
+      "name": "inkweave",
       "source": "./plugin",
-      "description": "Let Claude search, read and safely edit your Obsidian vault, locally."
+      "description": "Let Claude search, read and safely edit your Obsidian notes, locally."
     }
   ],
   "metadata": {
-    "description": "Local MCP tools by MultiMedium: let AI agents work safely in your Obsidian vault."
+    "description": "Local tools by MultiMedium that let AI agents work safely in your Obsidian notes."
   }
 }

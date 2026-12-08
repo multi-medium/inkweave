@@ -1,3 +1,3 @@
-module github.com/multi-medium/vault-mcp
+module github.com/multi-medium/inkweave
 
 go 1.22

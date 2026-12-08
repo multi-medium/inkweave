@@ -1,71 +1,142 @@
 {
   "manifest_version": "0.3",
-  "name": "vaultmcp",
-  "display_name": "vaultmcp: Obsidian vault for AI agents",
+  "name": "inkweave",
+  "display_name": "Inkweave: your Obsidian notes for AI agents",
   "version": "0.0.0",
   "description": "Search, read and safely edit an Obsidian vault from Claude, without flooding the context window.",
-  "long_description": "vaultmcp gives an AI agent frugal access to a folder of Markdown notes: search returns a snippet, the heading path and neighbouring links; reads can be limited to one section. Writes are guarded: overwrites need an etag, inexact edits are rejected, deletes go to .trash, moves rewrite [[wikilinks]]. Everything runs locally. Obsidian does not need to be open.",
+  "long_description": "Inkweave gives an AI agent frugal access to a folder of Markdown notes: search returns a snippet, the heading path and neighbouring links; reads can be limited to one section. Writes are guarded: overwrites need an etag, inexact edits are rejected, deletes go to .trash, moves rewrite [[wikilinks]]. Everything runs locally. Obsidian does not need to be open. Search by meaning uses LM Studio or Ollama when one of them runs on this computer, and falls back to keyword search otherwise.",
   "author": {
     "name": "MultiMedium",
     "url": "https://github.com/multi-medium"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/multi-medium/vault-mcp"
+    "url": "https://github.com/multi-medium/inkweave"
   },
-  "homepage": "https://github.com/multi-medium/vault-mcp",
-  "documentation": "https://github.com/multi-medium/vault-mcp#readme",
-  "support": "https://github.com/multi-medium/vault-mcp/issues",
+  "homepage": "https://github.com/multi-medium/inkweave",
+  "documentation": "https://github.com/multi-medium/inkweave#readme",
+  "support": "https://github.com/multi-medium/inkweave/issues",
   "license": "AGPL-3.0-or-later",
-  "keywords": ["obsidian", "markdown", "notes", "knowledge base", "search", "wikilinks"],
+  "keywords": [
+    "obsidian",
+    "markdown",
+    "notes",
+    "knowledge base",
+    "search",
+    "wikilinks"
+  ],
   "server": {
     "type": "binary",
-    "entry_point": "server/vaultmcp.sh",
+    "entry_point": "server/inkweave.sh",
     "mcp_config": {
       "command": "/bin/sh",
-      "args": ["${__dirname}/server/vaultmcp.sh"],
+      "args": [
+        "${__dirname}/server/inkweave.sh"
+      ],
       "env": {
         "VAULT_PATH": "${user_config.vault_path}",
-        "VAULT_WRITE_SCOPE": "${user_config.write_scope}"
+        "VAULT_WRITE_SCOPE": "${user_config.write_scope}",
+        "EMBED_URL": "${user_config.embeddings}",
+        "EMBED_MODEL": "${user_config.embed_model}"
       },
       "platform_overrides": {
         "win32": {
-          "command": "${__dirname}/server/vaultmcp.exe",
+          "command": "${__dirname}/server/inkweave-windows-amd64.exe",
           "args": []
         }
       }
     }
   },
   "tools": [
-    { "name": "search", "description": "Hybrid keyword and semantic search; returns snippets, heading paths and links" },
-    { "name": "read_note", "description": "Read a note, its outline, or a single section, with an etag" },
-    { "name": "list_notes", "description": "List notes by folder or tag" },
-    { "name": "note_links", "description": "Outgoing links and backlinks of a note" },
-    { "name": "related_notes", "description": "Notes close to a given note" },
-    { "name": "vault_info", "description": "Index and vault statistics" },
-    { "name": "vault_audit", "description": "Broken links, duplicates, orphans, near-duplicates" },
-    { "name": "reindex", "description": "Rescan the vault" },
-    { "name": "write_note", "description": "Create a note; overwrite only with a matching etag" },
-    { "name": "append_to_note", "description": "Append at the end of a note or of a heading" },
-    { "name": "edit_note", "description": "Replace an exact string; rejected when missing or ambiguous" },
-    { "name": "set_properties", "description": "Edit frontmatter keys" },
-    { "name": "move_notes", "description": "Move notes and rewrite wikilinks; dry_run available" },
-    { "name": "delete_note", "description": "Move a note to .trash and report remaining backlinks" }
+    {
+      "name": "search",
+      "description": "Hybrid keyword and semantic search; returns snippets, heading paths and links"
+    },
+    {
+      "name": "read_note",
+      "description": "Read a note, its outline, or a single section, with an etag"
+    },
+    {
+      "name": "list_notes",
+      "description": "List notes by folder or tag"
+    },
+    {
+      "name": "note_links",
+      "description": "Outgoing links and backlinks of a note"
+    },
+    {
+      "name": "related_notes",
+      "description": "Notes close to a given note"
+    },
+    {
+      "name": "vault_info",
+      "description": "Index and vault statistics"
+    },
+    {
+      "name": "vault_audit",
+      "description": "Broken links, duplicates, orphans, near-duplicates"
+    },
+    {
+      "name": "reindex",
+      "description": "Rescan the vault"
+    },
+    {
+      "name": "write_note",
+      "description": "Create a note; overwrite only with a matching etag"
+    },
+    {
+      "name": "append_to_note",
+      "description": "Append at the end of a note or of a heading"
+    },
+    {
+      "name": "edit_note",
+      "description": "Replace an exact string; rejected when missing or ambiguous"
+    },
+    {
+      "name": "set_properties",
+      "description": "Edit frontmatter keys"
+    },
+    {
+      "name": "move_notes",
+      "description": "Move notes and rewrite wikilinks; dry_run available"
+    },
+    {
+      "name": "delete_note",
+      "description": "Move a note to .trash and report remaining backlinks"
+    }
   ],
   "compatibility": {
-    "platforms": ["darwin", "win32", "linux"]
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ]
   },
   "user_config": {
     "vault_path": {
       "type": "directory",
-      "title": "Obsidian vault",
-      "description": "The folder that contains your notes.",
-      "required": true
+      "title": "Notes folder",
+      "description": "Your Obsidian vault. Leave empty to use the vault open in Obsidian.",
+      "required": false
     },
     "write_scope": {
       "type": "string",
       "title": "Folders the agent may edit",
       "description": "Comma-separated, e.g. Inbox,Drafts. Leave empty to allow the whole vault.",
+      "required": false,
+      "default": ""
+    },
+    "embeddings": {
+      "type": "string",
+      "title": "Search by meaning",
+      "description": "auto (LM Studio or Ollama on this computer), lmstudio, ollama, or off for keyword search only.",
+      "required": false,
+      "default": "auto"
+    },
+    "embed_model": {
+      "type": "string",
+      "title": "Embedding model (optional)",
+      "description": "Leave empty to use the embedding model installed in LM Studio or Ollama.",
       "required": false,
       "default": ""
     }

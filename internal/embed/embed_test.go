@@ -54,7 +54,7 @@ func TestOpenAIEmbedderHTTP(t *testing.T) {
 	}))
 	defer srv.Close()
 	e := NewOpenAIEmbedder(srv.URL+"/v1", "", "", "doc: ", "q: ")
-	if m := e.Model(); m != "text-embedding-bge-m3" {
+	if m := e.Model(); m != `text-embedding-bge-m3 (prefix "doc: ")` {
 		t.Fatalf("autodetected model = %q", m)
 	}
 	vs, err := e.Embed(context.Background(), []string{"a", "b", "c"}, false)
@@ -94,3 +94,96 @@ func TestOpenAIEmbedderHTTP(t *testing.T) {
 // ---------------------------------------------------------------------------
 // write tools and safety
 // ---------------------------------------------------------------------------
+
+// fakeServer lists models and answers embeddings, recording the last inputs.
+func fakeServer(t *testing.T, models string, last *[]string) *httptest.Server {
+	var mu sync.Mutex
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/models":
+			io.WriteString(w, models)
+		case "/v1/embeddings":
+			var req struct{ Input []string }
+			json.NewDecoder(r.Body).Decode(&req)
+			mu.Lock()
+			*last = req.Input
+			mu.Unlock()
+			var data []map[string]any
+			for i := range req.Input {
+				data = append(data, map[string]any{"index": i, "embedding": []float32{1, 0}})
+			}
+			json.NewEncoder(w).Encode(map[string]any{"data": data})
+		}
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func TestAutoPicksServerWithEmbeddingModel(t *testing.T) {
+	var last []string
+	chatOnly := fakeServer(t, `{"data":[{"id":"qwen3-8b"},{"id":"gemma3:e4b"}]}`, &last)
+	withEmbed := fakeServer(t, `{"data":[{"id":"llama3.2:latest"},{"id":"nomic-embed-text:latest"}]}`, &last)
+	down := httptest.NewServer(http.NotFoundHandler())
+	down.Close()
+
+	e := NewOpenAIEmbedder("", "", "", "", "")
+	e.Servers = []string{down.URL + "/v1", chatOnly.URL + "/v1", withEmbed.URL + "/v1"}
+	if m := e.Model(); m != `nomic-embed-text:latest (prefix "search_document: ")` {
+		t.Fatalf("model identity = %q", m)
+	}
+	if _, err := e.Embed(context.Background(), []string{"pricing"}, true); err != nil {
+		t.Fatal(err)
+	}
+	if len(last) != 1 || last[0] != "search_query: pricing" {
+		t.Fatalf("nomic query prefix not applied: %v", last)
+	}
+}
+
+func TestExplicitPrefixesWin(t *testing.T) {
+	var last []string
+	srv := fakeServer(t, `{"data":[{"id":"nomic-embed-text"}]}`, &last)
+	e := NewOpenAIEmbedder(srv.URL+"/v1", "", "", "", "Q: ")
+	e.Embed(context.Background(), []string{"x"}, false)
+	if len(last) != 1 || last[0] != "x" {
+		t.Fatalf("explicit (empty) document prefix overridden: %v", last)
+	}
+}
+
+func TestNoEmbeddingModelExplainsWhatToDo(t *testing.T) {
+	var last []string
+	chatOnly := fakeServer(t, `{"data":[{"id":"qwen3-8b"}]}`, &last)
+	e := NewOpenAIEmbedder("auto", "", "", "", "")
+	e.Servers = []string{chatOnly.URL + "/v1"}
+	if e.Model() != "" {
+		t.Fatal("a chat model was taken for an embedding model")
+	}
+	e.Servers = []string{LMStudioURL, OllamaURL} // the auto setting, for its wording
+	_, err := e.Embed(context.Background(), []string{"x"}, true)
+	if err == nil || !strings.Contains(err.Error(), "ollama pull nomic-embed-text") {
+		t.Fatalf("unhelpful error: %v", err)
+	}
+}
+
+func TestEndpointsAndModelNames(t *testing.T) {
+	if got := Endpoints("Ollama"); len(got) != 1 || got[0] != OllamaURL {
+		t.Fatalf("ollama: %v", got)
+	}
+	if got := Endpoints(""); len(got) != 2 || got[0] != LMStudioURL {
+		t.Fatalf("auto: %v", got)
+	}
+	if got := Endpoints("http://host:8080/v1/"); got[0] != "http://host:8080/v1" {
+		t.Fatalf("url: %v", got)
+	}
+	for id, want := range map[string]bool{
+		"nomic-embed-text:latest": true, "text-embedding-bge-m3": true, "bge-m3": true,
+		"multilingual-e5-large": true, "all-minilm": true, "gte-qwen2": true,
+		"qwen3-8b": false, "gemma3:e4b": false, "llama3.2": false,
+	} {
+		if IsEmbeddingModel(id) != want {
+			t.Errorf("IsEmbeddingModel(%q) != %v", id, want)
+		}
+	}
+	if d, q := KnownPrefixes("text-embedding-multilingual-e5-large"); d != "passage: " || q != "query: " {
+		t.Errorf("e5 prefixes: %q %q", d, q)
+	}
+}

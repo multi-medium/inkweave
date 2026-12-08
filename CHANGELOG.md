@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.3.0
+
+vaultmcp becomes **Inkweave**, ready for the Claude plugin directory, with nothing to configure.
+
+### Renamed
+
+- The project, the binary, the plugin and the Go module are now `inkweave` (`github.com/multi-medium/inkweave`). The previous name was too close to an existing trademark for the plugin directories.
+- The MCP Registry entry is now `io.github.multi-medium/inkweave`.
+- The skill is now `inkweave:notes`.
+- The search index moves to the `inkweave/` user cache folder: the vault is indexed again, once, on first start.
+- Commits made with `--git-commit` start with `inkweave:`.
+
+### Simpler setup
+
+- No setting is required any more. Without a vault path, Inkweave uses the vault open in Obsidian (or the one opened last).
+- Search by meaning finds LM Studio or Ollama by itself: `--embed-url` (`EMBED_URL`) now defaults to `auto`, and also accepts `lmstudio`, `ollama` and `off`. Any URL still works as before.
+- Only embedding models are picked automatically; chat models listed by LM Studio or Ollama are skipped.
+- The prefixes that nomic, E5 and mxbai-embed-large models expect are applied automatically when `--doc-prefix` and `--query-prefix` are empty. Vaults embedded without them are re-embedded once.
+- When no embedding model is found, search and `vault_info` say how to install one, and keyword search keeps working.
+- The plugin settings are plain choices: notes folder, folders Claude may edit, search by meaning (`auto`, `lmstudio`, `ollama`, `off`), and an optional model.
+
+### Distribution
+
+- The Claude plugin declares its server inline and starts it with `npx -y @multi-medium/inkweave@0.3.0`, instead of downloading an MCPB bundle, which the plugin directory refuses from unverified organizations. The plugin needs Node.js 18 or later.
+- New npm package `@multi-medium/inkweave`, with binaries for macOS, Linux and Windows (x64 and arm64), published with provenance by the release workflow.
+- The MCPB bundle (`inkweave.mcpb`) is still attached to each release, for Claude Desktop and the MCP Registry.
+- The release fails early when `plugin.json` does not pin the version being tagged.
+- Added a privacy policy (`PRIVACY.md`) and the plugin directory fields: documentation, support, privacy policy and network hosts.
+
+## 0.2.0
+
+Claude plugin, MCPB bundle and MCP Registry.
+
+- Created a setup process to configure VaultMCP from scratch.
+- Added a process to register VaultMCP automatically in the public MCP Registry.
+
 ## 0.1.0
 
 First public release.
@@ -8,10 +44,3 @@ First public release.
 - BM25 plus an OpenAI-compatible embeddings client, with keyword fallback when the endpoint is down.
 - Wikilink rewrite on move and rename, etag checks on overwrite, atomic writes, trash instead of unlink.
 - In-memory index persisted as a gob snapshot in the OS user cache directory.
-
-## 0.2.0
-
-Claude Plugin setup, bundle MCPB and MCP register
-
-- Create a setup process to easily configure VaultMCP from scratch
-- Add process to auto-register VaultMCP on public MCP register

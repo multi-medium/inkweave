@@ -15,16 +15,18 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/multi-medium/vault-mcp/internal/embed"
-	"github.com/multi-medium/vault-mcp/internal/engine"
-	"github.com/multi-medium/vault-mcp/internal/mcp"
-	"github.com/multi-medium/vault-mcp/internal/vault"
+	"github.com/multi-medium/inkweave/internal/embed"
+	"github.com/multi-medium/inkweave/internal/engine"
+	"github.com/multi-medium/inkweave/internal/mcp"
+	"github.com/multi-medium/inkweave/internal/vault"
 )
 
 var version = "0.1.0" // overridden at release time with -ldflags "-X main.version=..."
 
+// env reads a setting. A value left as "${...}" comes from a plugin host that
+// does not fill in user settings (Codex, ChatGPT): it counts as unset.
 func env(k, def string) string {
-	if v := os.Getenv(k); v != "" {
+	if v := strings.TrimSpace(os.Getenv(k)); v != "" && !strings.HasPrefix(v, "${") {
 		return v
 	}
 	return def
@@ -46,21 +48,21 @@ func defaultIndexPath(vaultAbs string) string {
 		dir = os.TempDir()
 	}
 	h := sha1.Sum([]byte(vaultAbs))
-	return filepath.Join(dir, "vaultmcp", hex.EncodeToString(h[:])[:12]+".gob")
+	return filepath.Join(dir, "inkweave", hex.EncodeToString(h[:])[:12]+".gob")
 }
 
 func main() {
 	log.SetFlags(log.Ltime)
-	log.SetPrefix("[vaultmcp] ")
+	log.SetPrefix("[inkweave] ")
 	log.SetOutput(os.Stderr) // stdout is reserved for the MCP protocol
 
 	var cfg engine.Config
 	var exclude, scope, doSearch string
 	var showVersion, info bool
-	fs := flag.NewFlagSet("vaultmcp", flag.ExitOnError)
-	fs.StringVar(&cfg.Vault, "vault", env("VAULT_PATH", ""), "path to the Obsidian vault (env VAULT_PATH)")
+	fs := flag.NewFlagSet("inkweave", flag.ExitOnError)
+	fs.StringVar(&cfg.Vault, "vault", env("VAULT_PATH", ""), "path to the Obsidian vault (env VAULT_PATH; default: the vault open in Obsidian)")
 	fs.StringVar(&cfg.Name, "name", env("VAULT_NAME", ""), "MCP server name (default: vault-<folder>)")
-	fs.StringVar(&cfg.EmbedURL, "embed-url", env("EMBED_URL", "http://127.0.0.1:1234/v1"), "OpenAI-compatible embeddings endpoint (env EMBED_URL)")
+	fs.StringVar(&cfg.EmbedURL, "embed-url", env("EMBED_URL", "auto"), "embeddings server: auto (LM Studio, then Ollama), lmstudio, ollama, off, or an OpenAI-compatible URL (env EMBED_URL)")
 	fs.StringVar(&cfg.EmbedModel, "embed-model", env("EMBED_MODEL", ""), "embedding model id (env EMBED_MODEL; empty = auto-detect)")
 	fs.StringVar(&cfg.EmbedKey, "embed-key", env("EMBED_API_KEY", ""), "API key, when the endpoint requires one (env EMBED_API_KEY)")
 	fs.StringVar(&cfg.DocPrefix, "doc-prefix", env("EMBED_DOC_PREFIX", ""), "prefix added to documents (e.g. \"search_document: \" for nomic)")
@@ -78,13 +80,21 @@ func main() {
 	fs.Parse(os.Args[1:])
 
 	if showVersion {
-		fmt.Println("vaultmcp", version)
+		fmt.Println("inkweave", version)
 		return
 	}
 	if cfg.Vault == "" {
-		fmt.Fprintln(os.Stderr, "error: --vault is required")
-		fs.Usage()
-		os.Exit(2)
+		p, err := vault.FindObsidianVault()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "error: no vault given and %v. Set the vault folder in the plugin settings, or pass --vault.\n", err)
+			os.Exit(2)
+		}
+		log.Printf("using the vault open in Obsidian: %s", p)
+		cfg.Vault = p
+	}
+	switch strings.ToLower(cfg.EmbedURL) {
+	case "off", "none", "no", "false":
+		cfg.NoEmbed = true
 	}
 	cfg.Exclude = splitList(exclude)
 	cfg.WriteScope = splitList(scope)

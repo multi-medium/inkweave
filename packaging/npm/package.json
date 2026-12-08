@@ -1,0 +1,16 @@
+{
+  "name": "@multi-medium/inkweave",
+  "version": "0.0.0",
+  "description": "Let AI agents search, read and safely edit your Obsidian notes, locally.",
+  "license": "AGPL-3.0-or-later",
+  "author": "MultiMedium (https://github.com/multi-medium)",
+  "homepage": "https://github.com/multi-medium/inkweave#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/multi-medium/inkweave.git" },
+  "bugs": "https://github.com/multi-medium/inkweave/issues",
+  "keywords": ["mcp", "obsidian", "markdown", "notes", "claude", "codex"],
+  "bin": { "inkweave": "inkweave.js" },
+  "files": ["inkweave.js", "bin/", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "os": ["darwin", "linux", "win32"],
+  "cpu": ["x64", "arm64"]
+}

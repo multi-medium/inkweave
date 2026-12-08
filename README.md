@@ -1,12 +1,12 @@
-# vaultmcp
+# Inkweave
 
-[![CI](https://github.com/multi-medium/vault-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/multi-medium/vault-mcp/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/multi-medium/vault-mcp)](https://github.com/multi-medium/vault-mcp/releases)
+[![CI](https://github.com/multi-medium/inkweave/actions/workflows/ci.yml/badge.svg)](https://github.com/multi-medium/inkweave/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/multi-medium/inkweave)](https://github.com/multi-medium/inkweave/releases)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
 **Let an AI agent work in your [Obsidian](https://obsidian.md) vault without flooding its context window and without overwriting your notes.**
 
-vaultmcp is an [MCP](https://modelcontextprotocol.io) server in a single Go binary. No Node, no Python, no Obsidian plugin, no database. Point it at a folder of Markdown files and connect Claude Code, Claude Desktop, Cursor, or any MCP client.
+Inkweave is an [MCP](https://modelcontextprotocol.io) server in a single Go binary. No Python, no Obsidian plugin, no database. Point it at a folder of Markdown files and connect Claude Code, Claude Desktop, Cursor, or any MCP client.
 
 - **Frugal.** Search returns a snippet, the heading path and the neighbouring links. The agent then asks for an outline, then for one section. It never has to pull whole notes to find an answer.
 - **Safe to write.** Overwrites need the etag from `read_note`. Inexact edits are rejected. Deletes go to `.trash`. Moves rewrite `[[wikilinks]]` and can be previewed with `dry_run`. Writes can be limited to chosen folders.
@@ -19,15 +19,34 @@ Ask Claude or Codex *"what did I decide about pricing last spring?"* and get an 
 
 ### Install in Claude (Code, Desktop, Cowork)
 
-    /plugin install vaultmcp --marketplace multi-medium/vault-mcp
+    /plugin marketplace add multi-medium/inkweave
+    /plugin install inkweave@multi-medium
 
-Claude asks where your vault is. That's it.
+There is nothing to fill in. Inkweave uses the vault open in Obsidian and, for search by meaning, LM Studio or Ollama if one of them runs on your computer. Every setting can be changed in the plugin settings:
+
+| Setting | Leave it as is, or… |
+|---|---|
+| Notes folder | Empty: the vault open in Obsidian. Pick a folder to use another one. |
+| Folders Claude may edit | Empty: the whole vault. `Inbox,Drafts` limits writes to those folders. |
+| Search by meaning | `auto`: LM Studio, then Ollama. Choose one of them, or `off` for keyword search only. |
+| Embedding model | Empty: the embedding model installed in LM Studio or Ollama. |
+
+The plugin needs [Node.js](https://nodejs.org) 18 or later: it downloads the server with `npx` the first time it starts.
+
+#### Search by meaning
+
+Inkweave always searches by keywords. To also search by meaning ("notes about pricing" finds "how much we charge"), install one embedding model:
+
+- **Ollama**: install [Ollama](https://ollama.com), then run `ollama pull nomic-embed-text`.
+- **LM Studio**: in [LM Studio](https://lmstudio.ai), search for `nomic-embed-text-v1.5` in the Discover tab, download it, and turn on the local server (Developer tab).
+
+Inkweave finds the model by itself, applies the prefixes that model expects, and embeds your notes in the background. `vault_info` tells you which model it uses. Until a model is available, search says so and keeps working by keywords.
 
 Other clients (Codex, Cursor, VS Code…): see [Connect a client](#connect-a-client).
 
 ### What changes compared to what you use today
 
-| You use today | What goes wrong | With vaultmcp |
+| You use today | What goes wrong | With Inkweave |
 |---|---|---|
 | Copy-pasting notes into the chat | Slow, partial, and the agent never sees the links | The agent searches the whole vault and cites `[[Note#Section]]` |
 | A filesystem MCP server | Reads whole files, `write_file` replaces a note with no check | Snippets first, one section at a time; overwrites need an etag, deletes go to `.trash` |
@@ -36,22 +55,22 @@ Other clients (Codex, Cursor, VS Code…): see [Connect a client](#connect-a-cli
 
 ## Install
 
-Download the binary for your system from the [Releases page](https://github.com/multi-medium/vault-mcp/releases), unpack it, and put it on your `PATH`. Or, with Go 1.22 or later:
+Download the binary for your system from the [Releases page](https://github.com/multi-medium/inkweave/releases), unpack it, and put it on your `PATH`. Or, with Go 1.22 or later:
 
 ```bash
-go install github.com/multi-medium/vault-mcp/cmd/vaultmcp@latest
+go install github.com/multi-medium/inkweave/cmd/inkweave@latest
 ```
 
 Check it against your vault before wiring a client:
 
 ```bash
-vaultmcp --vault "$HOME/notes" --no-embed --info
+inkweave --vault "$HOME/notes" --no-embed --info
 ```
 
 Then connect it, for example to Claude Code:
 
 ```bash
-claude mcp add notes -- vaultmcp --vault "$HOME/notes" --write-scope "Inbox,Drafts"
+claude mcp add notes -- inkweave --vault "$HOME/notes" --write-scope "Inbox,Drafts"
 ```
 
 More client examples, every flag and the full tool list are below.
@@ -60,7 +79,7 @@ More client examples, every flag and the full tool list are below.
 
 Agents fail on a vault in two predictable ways.
 
-They read too much. A search that returns full notes burns the context window on the third question. vaultmcp returns a short snippet, the heading path, and the neighbouring links. The agent then asks for an outline, then for one section.
+They read too much. A search that returns full notes burns the context window on the third question. Inkweave returns a short snippet, the heading path, and the neighbouring links. The agent then asks for an outline, then for one section.
 
 They write too boldly. Replacing a note from memory clobbers edits made in Obsidian a minute earlier. Overwrite requires the etag from `read_note`. An inexact edit is rejected when the text is missing or appears twice. Delete moves the file to `.trash`. A reorganisation can be previewed with `dry_run` before any wikilink is rewritten.
 
@@ -71,7 +90,7 @@ One process serves one vault. A second vault is a second process, with its own i
 ## Layout
 
 ```
-client ── MCP over stdio ──▶ vaultmcp ── *.md ──▶ vault (source of truth)
+client ── MCP over stdio ──▶ inkweave ── *.md ──▶ vault (source of truth)
                                 │
                                 ├─ in-memory index: BM25, vectors, link graph
                                 │    stored under the OS user cache directory
@@ -89,7 +108,7 @@ Stdout is reserved for JSON-RPC. Logs go to stderr.
 ## Build from source
 
 ```bash
-go build -trimpath -o vaultmcp ./cmd/vaultmcp
+go build -trimpath -o inkweave ./cmd/inkweave
 go test ./...
 ```
 
@@ -100,7 +119,7 @@ go test ./...
 ```bash
 export VAULT="$HOME/notes"   # your vault, not this repository
 
-vaultmcp --vault "$VAULT" \
+inkweave --vault "$VAULT" \
   --embed-url http://127.0.0.1:1234/v1 \
   --embed-model text-embedding-3-small
 ```
@@ -108,25 +127,33 @@ vaultmcp --vault "$VAULT" \
 Without an embedding server:
 
 ```bash
-vaultmcp --vault "$VAULT" --no-embed
+inkweave --vault "$VAULT" --no-embed
 ```
 
 The same binary can answer one question and exit. Useful for checking the index before wiring a client:
 
 ```bash
-vaultmcp --vault "$VAULT" --no-embed --search "quarterly review"
-vaultmcp --vault "$VAULT" --info
-vaultmcp --version
+inkweave --vault "$VAULT" --no-embed --search "quarterly review"
+inkweave --vault "$VAULT" --info
+inkweave --version
 ```
 
 ## Connect a client
 
-Any MCP client that launches a stdio server can use it. The examples below use placeholders. Point `--vault` at your notes, and `command` at the binary you built.
+Any MCP client that launches a stdio server can use it. With Node.js installed, `npx -y @multi-medium/inkweave` downloads and starts the server, with no other setup. Codex (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.inkweave]
+command = "npx"
+args = ["-y", "@multi-medium/inkweave"]
+```
+
+The examples below run a binary you downloaded or built, and use placeholders. Point `--vault` at your notes, and `command` at the binary you built.
 
 Claude Code:
 
 ```bash
-claude mcp add notes -- "$PWD/vaultmcp" \
+claude mcp add notes -- "$PWD/inkweave" \
   --vault "$VAULT" \
   --embed-model text-embedding-3-small \
   --exclude archive \
@@ -139,7 +166,7 @@ A generic `mcp.json` (Claude Desktop, Cursor, and others use the same shape):
 {
   "mcpServers": {
     "notes": {
-      "command": "/absolute/path/to/vaultmcp",
+      "command": "/absolute/path/to/inkweave",
       "args": [
         "--vault", "/absolute/path/to/vault",
         "--embed-model", "text-embedding-3-small",
@@ -154,15 +181,16 @@ A second vault is a second entry, with its own `--vault`. Give the read-only one
 
 ## Embeddings
 
-`--embed-url` defaults to `http://127.0.0.1:1234/v1`, which is LM Studio's local server. The same client speaks to Ollama (`http://127.0.0.1:11434/v1`), a llama.cpp server, vLLM, or the OpenAI API. Set `--embed-key` (or `EMBED_API_KEY`) when the endpoint requires a bearer token.
+`--embed-url` defaults to `auto`: Inkweave asks LM Studio (`http://127.0.0.1:1234/v1`), then Ollama (`http://127.0.0.1:11434/v1`), and uses the first one that has an embedding model. `lmstudio` and `ollama` pick one of them, `off` turns embeddings off, and any other value is the base URL of an OpenAI-compatible API (a llama.cpp server, vLLM, the OpenAI API…). Set `--embed-key` (or `EMBED_API_KEY`) when the endpoint requires a bearer token.
 
-If `--embed-model` is empty, the first model whose id contains `embed`, `bge`, or `e5` is selected. Set the model explicitly once you know the id:
+If `--embed-model` is empty, Inkweave picks the first embedding model the server lists (an id containing `embed` or `minilm`, or the word `bge`, `e5` or `gte`), so chat models are never used by mistake. To choose one, list the ids:
 
 ```bash
-curl -s "$EMBED_URL/models"
+curl -s http://127.0.0.1:11434/v1/models   # Ollama
+curl -s http://127.0.0.1:1234/v1/models    # LM Studio
 ```
 
-Some models require a prefix. nomic: `--doc-prefix "search_document: " --query-prefix "search_query: "`. E5: `--doc-prefix "passage: " --query-prefix "query: "`.
+Some models were trained with prefixes. When `--doc-prefix` and `--query-prefix` are both empty, Inkweave applies them for nomic (`search_document: ` / `search_query: `), E5 (`passage: ` / `query: `) and mxbai-embed-large. Setting either flag turns this off.
 
 The text of each chunk is sent to that endpoint. Keep the URL on localhost unless you intend to send notes to a remote API.
 
@@ -172,12 +200,12 @@ If the server is down, search falls back to BM25 and says so in the result. Vect
 
 | Flag | Role |
 |---|---|
-| `--vault` | Vault directory. Required. `VAULT_PATH` |
+| `--vault` | Vault directory. Default: the vault open in Obsidian. `VAULT_PATH` |
 | `--name` | MCP server name. Default `vault-<folder>`. `VAULT_NAME` |
-| `--embed-url` | OpenAI-compatible base URL. Default `http://127.0.0.1:1234/v1`. `EMBED_URL` |
-| `--embed-model` | Model id. Empty means auto-detect. `EMBED_MODEL` |
+| `--embed-url` | `auto` (default), `lmstudio`, `ollama`, `off`, or an OpenAI-compatible base URL. `EMBED_URL` |
+| `--embed-model` | Model id. Empty picks the embedding model the server has. `EMBED_MODEL` |
 | `--embed-key` | Bearer token. `EMBED_API_KEY` |
-| `--doc-prefix`, `--query-prefix` | Strings prepended before embedding. `EMBED_DOC_PREFIX`, `EMBED_QUERY_PREFIX` |
+| `--doc-prefix`, `--query-prefix` | Strings prepended before embedding. Empty: the model family's own. `EMBED_DOC_PREFIX`, `EMBED_QUERY_PREFIX` |
 | `--no-embed` | BM25 only |
 | `--readonly` | Do not advertise write tools |
 | `--exclude` | Comma-separated folders to skip. Hidden folders (`.obsidian`, `.trash`, `.git`, …) are always skipped. `VAULT_EXCLUDE` |
@@ -236,7 +264,7 @@ Keyword tokens are lowercased, stripped of Latin accents, and passed through a t
 ## Repository
 
 ```
-cmd/vaultmcp/     command line and process wiring
+cmd/inkweave/     command line and process wiring
 internal/mcp/     JSON-RPC server (the MCP tools subset)
 internal/engine/  sync, hybrid search, tool handlers, in-memory index
 internal/vault/   path checks, atomic writes, wikilink edits, trash
@@ -266,4 +294,4 @@ The Affero clause matters if you run a modified copy as a network service: users
 
 ## Author
 
-vaultmcp is built and maintained by [MultiMedium](https://github.com/multi-medium), an independent consultancy for product, software and AI automation. If you want agents working reliably on your team's knowledge base, [get in touch](https://github.com/multi-medium).
+Inkweave is built and maintained by [MultiMedium](https://github.com/multi-medium), an independent consultancy for product, software and AI automation. If you want agents working reliably on your team's knowledge base, [get in touch](https://github.com/multi-medium).

@@ -1,9 +1,9 @@
 ---
-name: obsidian-vault
-description: Work in the user's Obsidian vault through the vaultmcp tools. Use when the user asks about their notes, wants to find, summarise, capture, link, clean up or reorganise notes, or refers to "my vault", "my notes", "Obsidian" or "my second brain".
+name: notes
+description: Work in the user's Obsidian vault through the Inkweave tools. Use when the user asks about their notes, wants to find, summarise, capture, link, clean up or reorganise notes, or refers to "my vault", "my notes", "Obsidian" or "my second brain".
 ---
 
-# Working in an Obsidian vault with vaultmcp
+# Working in an Obsidian vault with Inkweave
 
 The vault is the user's source of truth. Read little, cite precisely, write carefully.
 

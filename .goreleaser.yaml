@@ -1,6 +1,6 @@
 version: 2
 
-project_name: vaultmcp
+project_name: inkweave
 
 before:
   hooks:
@@ -8,9 +8,9 @@ before:
     - go test ./...
 
 builds:
-  - id: vaultmcp
-    main: ./cmd/vaultmcp
-    binary: vaultmcp
+  - id: inkweave
+    main: ./cmd/inkweave
+    binary: inkweave
     env:
       - CGO_ENABLED=0
     goos: [linux, darwin, windows]
@@ -38,19 +38,19 @@ changelog:
 release:
   github:
     owner: multi-medium
-    name: vault-mcp
+    name: inkweave
   replace_existing_artifacts: true
 
 # Homebrew: uncomment once the repository multi-medium/homebrew-tap exists and the
 # HOMEBREW_TAP_TOKEN secret is set (see release.yml).
 # brews:
-#   - name: vaultmcp
+#   - name: inkweave
 #     repository:
 #       owner: multi-medium
 #       name: homebrew-tap
 #       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
-#     homepage: https://github.com/multi-medium/vault-mcp
+#     homepage: https://github.com/multi-medium/inkweave
 #     description: MCP server that lets an AI agent read and edit an Obsidian vault safely
 #     license: AGPL-3.0-or-later
 #     test: |
-#       system "#{bin}/vaultmcp", "--version"
+#       system "#{bin}/inkweave", "--version"

@@ -18,10 +18,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/multi-medium/vault-mcp/internal/embed"
-	"github.com/multi-medium/vault-mcp/internal/mcp"
-	"github.com/multi-medium/vault-mcp/internal/note"
-	"github.com/multi-medium/vault-mcp/internal/vault"
+	"github.com/multi-medium/inkweave/internal/embed"
+	"github.com/multi-medium/inkweave/internal/mcp"
+	"github.com/multi-medium/inkweave/internal/note"
+	"github.com/multi-medium/inkweave/internal/vault"
 )
 
 // ---------------------------------------------------------------------------
@@ -403,7 +403,7 @@ func TestGitCommit(t *testing.T) {
 	// The commit made by the engine inherits the process environment, not the
 	// helper's, so the identity must live in the repository itself (CI runners
 	// have no global git identity).
-	run("config", "user.name", "vaultmcp test")
+	run("config", "user.name", "inkweave test")
 	run("config", "user.email", "test@example.invalid")
 	run("config", "commit.gpgsign", "false")
 	run("add", "-A")
@@ -414,7 +414,7 @@ func TestGitCommit(t *testing.T) {
 		t.Fatal(err)
 	}
 	log := run("log", "--oneline")
-	if !strings.Contains(log, "vaultmcp: write Inbox/G.md") {
+	if !strings.Contains(log, "inkweave: write Inbox/G.md") {
 		t.Fatalf("no commit:\n%s", log)
 	}
 	if st := run("status", "--porcelain"); !strings.Contains(st, "?? Autre.md") {

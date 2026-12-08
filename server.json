@@ -1,29 +1,42 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.multi-medium/vault-mcp",
-  "title": "vaultmcp (Obsidian)",
+  "name": "io.github.multi-medium/inkweave",
+  "title": "Inkweave for Obsidian",
   "description": "Search, read and safely edit an Obsidian vault, locally, without flooding the context.",
   "repository": {
-    "url": "https://github.com/multi-medium/vault-mcp",
+    "url": "https://github.com/multi-medium/inkweave",
     "source": "github"
   },
   "version": "0.0.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/multi-medium/vault-mcp/releases/download/v0.0.0/vaultmcp.mcpb",
+      "identifier": "https://github.com/multi-medium/inkweave/releases/download/v0.0.0/inkweave.mcpb",
       "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
-      "transport": { "type": "stdio" },
+      "transport": {
+        "type": "stdio"
+      },
       "environmentVariables": [
         {
           "name": "VAULT_PATH",
-          "description": "Folder that contains your Obsidian notes",
-          "isRequired": true,
+          "description": "Folder that contains your Obsidian notes; empty means the vault open in Obsidian",
+          "isRequired": false,
           "format": "filepath"
         },
         {
           "name": "VAULT_WRITE_SCOPE",
           "description": "Comma-separated folders the agent may edit; empty means the whole vault",
+          "isRequired": false
+        },
+        {
+          "name": "EMBED_URL",
+          "description": "auto (LM Studio, then Ollama), lmstudio, ollama, off, or an OpenAI-compatible URL",
+          "isRequired": false,
+          "default": "auto"
+        },
+        {
+          "name": "EMBED_MODEL",
+          "description": "Embedding model id; empty picks the one installed",
           "isRequired": false
         }
       ]

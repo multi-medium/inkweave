@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/multi-medium/vault-mcp/internal/mcp"
-	"github.com/multi-medium/vault-mcp/internal/note"
-	"github.com/multi-medium/vault-mcp/internal/vault"
+	"github.com/multi-medium/inkweave/internal/mcp"
+	"github.com/multi-medium/inkweave/internal/note"
+	"github.com/multi-medium/inkweave/internal/vault"
 )
 
 // Instructions is the MCP client hint for how to use the tools.
@@ -528,7 +528,7 @@ func (e *Engine) toolInfo(ctx context.Context, raw json.RawMessage) (string, err
 	case e.embedDown():
 		fmt.Fprintf(&b, "Embeddings: unavailable — %s\n", e.embedErr())
 	default:
-		fmt.Fprintf(&b, "Embeddings: active (%s)\n", e.Cfg.EmbedURL)
+		b.WriteString("Embeddings: active\n")
 	}
 	type kv struct {
 		k string

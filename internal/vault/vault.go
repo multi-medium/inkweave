@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/multi-medium/vault-mcp/internal/note"
+	"github.com/multi-medium/inkweave/internal/note"
 )
 
 // ---------------------------------------------------------------------------
@@ -353,7 +353,7 @@ func (v *Vault) WriteFile(rel, content string) error {
 	if st, err := os.Stat(abs); err == nil {
 		mode = st.Mode().Perm()
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(abs), ".vaultmcp-*.tmp")
+	tmp, err := os.CreateTemp(filepath.Dir(abs), ".inkweave-*.tmp")
 	if err != nil {
 		return err
 	}
@@ -594,7 +594,7 @@ func (v *Vault) Commit(msg string, rels ...string) error {
 	if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
 		return fmt.Errorf("git add: %v: %s", err, strings.TrimSpace(string(out)))
 	}
-	args = append([]string{"-C", v.Root, "commit", "-m", "vaultmcp: " + msg, "--"}, rels...)
+	args = append([]string{"-C", v.Root, "commit", "-m", "inkweave: " + msg, "--"}, rels...)
 	if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
 		if strings.Contains(string(out), "nothing to commit") || strings.Contains(string(out), "no changes added") {
 			return nil

@@ -1,14 +1,78 @@
 {
-  "name": "vaultmcp",
-  "version": "0.2.0",
-  "description": "Let Claude search, read and safely edit your Obsidian vault, locally, without flooding its context window.",
+  "name": "inkweave",
+  "version": "0.3.0",
+  "description": "Let Claude search, read and safely edit your Obsidian notes, locally, without flooding its context window.",
   "author": {
     "name": "MultiMedium",
     "url": "https://github.com/multi-medium"
   },
-  "homepage": "https://github.com/multi-medium/vault-mcp",
-  "repository": "https://github.com/multi-medium/vault-mcp",
+  "homepage": "https://github.com/multi-medium/inkweave",
+  "repository": "https://github.com/multi-medium/inkweave",
+  "documentationUrl": "https://github.com/multi-medium/inkweave#readme",
+  "supportUrl": "https://github.com/multi-medium/inkweave/issues",
+  "privacyPolicyUrl": "https://github.com/multi-medium/inkweave/blob/main/PRIVACY.md",
   "license": "AGPL-3.0-or-later",
-  "keywords": ["obsidian", "notes", "markdown", "knowledge-base", "mcp"],
-  "mcpServers": "https://github.com/multi-medium/vault-mcp/releases/latest/download/vaultmcp.mcpb"
+  "keywords": [
+    "obsidian",
+    "notes",
+    "markdown",
+    "knowledge-base",
+    "local"
+  ],
+  "network": {
+    "hosts": [
+      "registry.npmjs.org",
+      "127.0.0.1"
+    ]
+  },
+  "userConfig": {
+    "vault_path": {
+      "type": "directory",
+      "title": "Notes folder",
+      "description": "Your Obsidian vault. Leave empty to use the vault open in Obsidian.",
+      "required": false
+    },
+    "write_scope": {
+      "type": "string",
+      "title": "Folders Claude may edit",
+      "description": "Comma-separated, e.g. Inbox,Drafts. Leave empty to allow the whole vault.",
+      "required": false,
+      "default": ""
+    },
+    "embeddings": {
+      "type": "string",
+      "title": "Search by meaning",
+      "description": "auto finds LM Studio or Ollama on this computer. Choose off for keyword search only.",
+      "options": [
+        "auto",
+        "lmstudio",
+        "ollama",
+        "off"
+      ],
+      "required": false,
+      "default": "auto"
+    },
+    "embed_model": {
+      "type": "string",
+      "title": "Embedding model (optional)",
+      "description": "Leave empty: Inkweave picks the embedding model installed in LM Studio or Ollama, e.g. nomic-embed-text.",
+      "required": false,
+      "default": ""
+    }
+  },
+  "mcpServers": {
+    "inkweave": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@multi-medium/inkweave@0.3.0"
+      ],
+      "env": {
+        "VAULT_PATH": "${user_config.vault_path}",
+        "VAULT_WRITE_SCOPE": "${user_config.write_scope}",
+        "EMBED_URL": "${user_config.embeddings}",
+        "EMBED_MODEL": "${user_config.embed_model}"
+      }
+    }
+  }
 }

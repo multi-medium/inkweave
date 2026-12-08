@@ -5,7 +5,7 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -14,10 +14,21 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write # npm provenance
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # The plugin starts `npx -y @multi-medium/inkweave@<version>`: a tag whose
+      # plugin.json names another version would ship a plugin that cannot start.
+      - name: Check that the plugin pins this version
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          jq -e --arg v "$v" '.version == $v and (.mcpServers.inkweave.args | index("@multi-medium/inkweave@" + $v) != null)' \
+            plugin/.claude-plugin/plugin.json >/dev/null \
+            || { echo "::error::plugin/.claude-plugin/plugin.json must have version $v and run @multi-medium/inkweave@$v"; exit 1; }
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22"
@@ -31,12 +42,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "lts/*"
+          registry-url: "https://registry.npmjs.org"
       - name: Build and attach the MCPB bundle
         run: |
-          scripts/pack-mcpb.sh "$GITHUB_REF_NAME" dist/vaultmcp.mcpb
-          gh release upload "$GITHUB_REF_NAME" dist/vaultmcp.mcpb --clobber
+          scripts/pack-mcpb.sh "$GITHUB_REF_NAME" dist/inkweave.mcpb
+          gh release upload "$GITHUB_REF_NAME" dist/inkweave.mcpb --clobber
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the npm package
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          if npm view "@multi-medium/inkweave@$v" version >/dev/null 2>&1; then
+            echo "@multi-medium/inkweave@$v is already on npm"
+            exit 0
+          fi
+          scripts/pack-npm.sh "$v" dist/npm
+          npm publish dist/npm --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   # Lists the release in the official MCP Registry (registry.modelcontextprotocol.io),
   # which VS Code, GitHub and other clients read. Needs no secret: it signs in with GitHub OIDC.
@@ -54,9 +77,9 @@ jobs:
         run: |
           set -euo pipefail
           tag="$GITHUB_REF_NAME"
-          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/vaultmcp.mcpb"
-          curl --fail --location --silent --show-error --output vaultmcp.mcpb "$url"
-          sha="$(sha256sum vaultmcp.mcpb | cut -d' ' -f1)"
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/inkweave.mcpb"
+          curl --fail --location --silent --show-error --output inkweave.mcpb "$url"
+          sha="$(sha256sum inkweave.mcpb | cut -d' ' -f1)"
           jq --arg v "${tag#v}" --arg u "$url" --arg s "$sha" \
             '.version = $v | .packages[0].identifier = $u | .packages[0].fileSha256 = $s' \
             server.json > server.tmp && mv server.tmp server.json

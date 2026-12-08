@@ -17,9 +17,9 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/multi-medium/vault-mcp/internal/embed"
-	"github.com/multi-medium/vault-mcp/internal/note"
-	"github.com/multi-medium/vault-mcp/internal/vault"
+	"github.com/multi-medium/inkweave/internal/embed"
+	"github.com/multi-medium/inkweave/internal/note"
+	"github.com/multi-medium/inkweave/internal/vault"
 )
 
 func logf(format string, args ...any) { log.Printf(format, args...) }

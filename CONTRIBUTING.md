@@ -1,6 +1,6 @@
 # Contributing
 
-vaultmcp is a small program on purpose. Changes should keep it that way.
+inkweave is a small program on purpose. Changes should keep it that way.
 
 ## Setup
 
@@ -10,7 +10,7 @@ Go 1.22 or later. From a checkout of the module root:
 go test ./...
 ```
 
-`make test` runs the suite with the race detector. `make build` produces a `vaultmcp` binary in the working directory. That binary is gitignored.
+`make test` runs the suite with the race detector. `make build` produces a `inkweave` binary in the working directory. That binary is gitignored.
 
 ## What to keep
 
