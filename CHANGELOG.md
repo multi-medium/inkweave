@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.4
+
+Fixes for starting and stopping the server. Settings, tools and the index are unchanged.
+
+- The plugin starts even when Claude Code runs in a project whose `package.json` npm cannot read, for example a pnpm workspace with `catalog:` versions and npm `overrides` (`npm error code EOVERRIDE`). `npx` read the `package.json` of the current folder before starting the server; the plugin now runs it with `--prefix ${CLAUDE_PLUGIN_ROOT}`, so the user's project no longer matters.
+- Ctrl+C (SIGINT) and SIGTERM stop the server, also when started with `npx -y @multi-medium/inkweave`. The server kept waiting on stdin after the signal, and the npm launcher caught its own re-raised signal and never exited. The launcher also forwards SIGHUP (terminal closed).
+
 ## 0.3.2
 
 Plugin settings improvements, no change from 0.3.0 on how it works.

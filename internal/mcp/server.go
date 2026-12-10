@@ -124,29 +124,52 @@ func (s *Server) callTool(ctx context.Context, params json.RawMessage) (res map[
 	return text("unknown tool: "+p.Name, true)
 }
 
-// Serve reads requests from in until EOF.
+// Serve reads requests from in until EOF or until ctx is cancelled (SIGINT,
+// SIGTERM): a read blocked on stdin must not keep the process alive.
 func (s *Server) Serve(ctx context.Context, in io.Reader, out io.Writer) error {
 	s.out = out
-	rd := bufio.NewReaderSize(in, 1<<20)
-	var wg sync.WaitGroup
-	for {
-		line, err := rd.ReadBytes('\n')
-		if len(line) > 0 {
-			s.dispatch(ctx, line, &wg)
+	lines := make(chan []byte)
+	readErr := make(chan error, 1)
+	go func() { // abandoned on cancel: the process is exiting
+		rd := bufio.NewReaderSize(in, 1<<20)
+		for {
+			line, err := rd.ReadBytes('\n')
+			if len(line) > 0 {
+				select {
+				case lines <- line:
+				case <-ctx.Done():
+					return
+				}
+			}
+			if err != nil {
+				readErr <- err
+				return
+			}
 		}
-		if err != nil {
-			done := make(chan struct{})
-			go func() { wg.Wait(); close(done) }()
-			select {
-			case <-done:
-			case <-time.After(5 * time.Second):
-			}
-			if err == io.EOF {
-				return nil
-			}
-			return err
+	}()
+	var wg sync.WaitGroup
+	var err error
+loop:
+	for {
+		select {
+		case line := <-lines:
+			s.dispatch(ctx, line, &wg)
+		case err = <-readErr:
+			break loop
+		case <-ctx.Done():
+			break loop
 		}
 	}
+	done := make(chan struct{})
+	go func() { wg.Wait(); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+	}
+	if err == nil || err == io.EOF {
+		return nil
+	}
+	return err
 }
 
 func (s *Server) dispatch(ctx context.Context, line []byte, wg *sync.WaitGroup) {

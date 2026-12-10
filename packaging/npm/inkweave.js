@@ -19,6 +19,15 @@ if (os !== 'windows') {
 }
 
 const child = spawn(bin, process.argv.slice(2), { stdio: 'inherit', windowsHide: true });
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => child.kill(sig));
+// Forward stop signals to the server, then exit the way it did. The handlers are
+// removed before re-raising its signal, or the re-raised signal would be caught
+// again and the launcher would never exit (Ctrl+C under npx did nothing).
+const signals = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+const forward = (sig) => { if (child.exitCode === null && child.signalCode === null) child.kill(sig); };
+for (const sig of signals) process.on(sig, forward);
 child.on('error', (err) => { console.error(`inkweave: ${err.message}`); process.exit(1); });
-child.on('exit', (code, sig) => (sig ? process.kill(process.pid, sig) : process.exit(code ?? 1)));
+child.on('exit', (code, sig) => {
+  if (!sig) process.exit(code ?? 1);
+  for (const s of signals) process.removeListener(s, forward);
+  process.kill(process.pid, sig);
+});
