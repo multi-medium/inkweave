@@ -1,6 +1,6 @@
 {
   "name": "inkweave",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Let Claude search, read and safely edit your Obsidian notes, locally, without flooding its context window.",
   "author": {
     "name": "MultiMedium",
@@ -12,13 +12,7 @@
   "supportUrl": "https://github.com/multi-medium/inkweave/issues",
   "privacyPolicyUrl": "https://github.com/multi-medium/inkweave/blob/main/PRIVACY.md",
   "license": "AGPL-3.0-or-later",
-  "keywords": [
-    "obsidian",
-    "notes",
-    "markdown",
-    "knowledge-base",
-    "local"
-  ],
+  "keywords": ["obsidian", "notes", "markdown", "knowledge-base", "local"],
   "userConfig": {
     "vault_path": {
       "type": "directory",
@@ -31,6 +25,13 @@
       "type": "string",
       "title": "Folders Claude may edit",
       "description": "Comma-separated, e.g. Inbox,Drafts. Leave empty to allow the whole vault.",
+      "required": false,
+      "default": ""
+    },
+    "exclude": {
+      "type": "string",
+      "title": "Folders to exclude from search",
+      "description": "Comma-separated, e.g. Inbox,Drafts. Leave empty to include all folders.",
       "required": false,
       "default": ""
     },
@@ -52,15 +53,13 @@
   "mcpServers": {
     "inkweave": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@multi-medium/inkweave@0.3.1"
-      ],
+      "args": ["-y", "@multi-medium/inkweave@latest"],
       "env": {
         "CLAUDE_PLUGIN_OPTION_VAULT_PATH": "${user_config.vault_path}",
         "CLAUDE_PLUGIN_OPTION_WRITE_SCOPE": "${user_config.write_scope}",
         "CLAUDE_PLUGIN_OPTION_EMBEDDINGS": "${user_config.embeddings}",
-        "CLAUDE_PLUGIN_OPTION_EMBED_MODEL": "${user_config.embed_model}"
+        "CLAUDE_PLUGIN_OPTION_EMBED_MODEL": "${user_config.embed_model}",
+        "CLAUDE_PLUGIN_OPTION_EXCLUDE": "${user_config.exclude}"
       }
     }
   }

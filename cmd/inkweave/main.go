@@ -30,6 +30,7 @@ var pluginOption = map[string]string{
 	"VAULT_WRITE_SCOPE": "CLAUDE_PLUGIN_OPTION_WRITE_SCOPE",
 	"EMBED_URL":         "CLAUDE_PLUGIN_OPTION_EMBEDDINGS",
 	"EMBED_MODEL":       "CLAUDE_PLUGIN_OPTION_EMBED_MODEL",
+	"VAULT_EXCLUDE":     "CLAUDE_PLUGIN_OPTION_EXCLUDE",
 }
 
 // env reads a setting from its own variable, else from the plugin option

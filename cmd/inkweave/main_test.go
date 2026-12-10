@@ -18,4 +18,8 @@ func TestEnvReadsPluginOptions(t *testing.T) {
 	if got := env("EMBED_URL", "auto"); got != "auto" {
 		t.Fatalf("unfilled placeholder should count as unset: %q", got)
 	}
+	t.Setenv("CLAUDE_PLUGIN_OPTION_EXCLUDE", "Inbox,Drafts")
+	if got := env("VAULT_EXCLUDE", ""); got != "Inbox,Drafts" {
+		t.Fatalf("plugin option not read: %q", got)
+	}
 }

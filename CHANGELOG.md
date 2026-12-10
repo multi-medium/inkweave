@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2
+
+Plugin settings improvements, no change from 0.3.0 on how it works.
+
+- Added a setting to exclude folders from search.
+- The plugin reads its settings as `CLAUDE_PLUGIN_OPTION_VAULT_PATH`, `…_WRITE_SCOPE`, `…_EMBEDDINGS`, `…_EMBED_MODEL` and `…_EXCLUDE`, the only names the directory accepts. The server reads them as well as `VAULT_PATH`, `VAULT_WRITE_SCOPE`, `EMBED_URL`, `EMBED_MODEL` and `VAULT_EXCLUDE`, which keep working and take precedence.
+
 ## 0.3.1
 
 Plugin packaging that follows the Claude plugin directory rules. The server behaves as in 0.3.0.
