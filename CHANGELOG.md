@@ -2,6 +2,14 @@
 
 ## 0.3.4
 
+One desktop-extension file per computer, attached to the GitHub Release. The plugin is unchanged.
+
+- Each tag uploads `inkweave-mac-apple-silicon.mcpb`, `inkweave-mac-intel.mcpb`, `inkweave-windows.mcpb`, `inkweave-windows-arm.mcpb`, `inkweave-linux.mcpb` and `inkweave-linux-arm.mcpb`. The link is a direct download: no GitHub account and no token. GitHub Packages is not used.
+- A bundle contains only that system's binary. Installing it asks for the notes folder, the folders the agent may edit, the folders to exclude from search, search by meaning, and an optional embedding model. Empty still means the vault open in Obsidian.
+- The MCP Registry lists those same files.
+
+## 0.3.3
+
 Fixes for starting and stopping the server. Settings, tools and the index are unchanged.
 
 - The plugin starts even when Claude Code runs in a project whose `package.json` npm cannot read, for example a pnpm workspace with `catalog:` versions and npm `overrides` (`npm error code EOVERRIDE`). `npx` read the `package.json` of the current folder before starting the server; the plugin now runs it with `--prefix ${CLAUDE_PLUGIN_ROOT}`, so the user's project no longer matters.

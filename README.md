@@ -17,21 +17,51 @@ Inkweave is an [MCP](https://modelcontextprotocol.io) server in a single Go bina
 
 Ask Claude or Codex *"what did I decide about pricing last spring?"* and get an answer with links to the exact sections, without pasting notes into the chat, without opening Obsidian, and without sending your notes anywhere.
 
-### Install in Claude (Code, Desktop, Cowork)
+### Install
 
-    /plugin marketplace add multi-medium/inkweave
-    /plugin install inkweave@multi-medium
+On the [Releases page](https://github.com/multi-medium/inkweave/releases), download the file for your computer. Each file is the program for that system only. The link is a direct download: no account and no token.
 
-There is nothing to fill in. Inkweave uses the vault open in Obsidian and, for search by meaning, LM Studio or Ollama if one of them runs on your computer. Every setting can be changed in the plugin settings:
+| Your computer | File |
+|---|---|
+| Mac, Apple silicon (M1 or later) | `inkweave-mac-apple-silicon.mcpb` |
+| Mac, Intel | `inkweave-mac-intel.mcpb` |
+| Windows | `inkweave-windows.mcpb` |
+| Windows on ARM | `inkweave-windows-arm.mcpb` |
+| Linux | `inkweave-linux.mcpb` |
+| Linux on ARM | `inkweave-linux-arm.mcpb` |
+
+Leave every setting empty to use the vault open in Obsidian, the whole vault for edits, and LM Studio or Ollama when one of them is running.
 
 | Setting | Leave it as is, or… |
 |---|---|
 | Notes folder | Empty: the vault open in Obsidian. Pick a folder to use another one. |
-| Folders Claude may edit | Empty: the whole vault. `Inbox,Drafts` limits writes to those folders. |
-| Search by meaning | `auto`: LM Studio, then Ollama. Type `lmstudio` or `ollama` to choose one, or `off` for keyword search only. |
+| Folders the agent may edit | Empty: the whole vault. `Inbox,Drafts` limits writes to those folders. |
+| Folders to exclude from search | Empty: every folder. `Archive,Templates` skips those. |
+| Search by meaning | `auto`: LM Studio, then Ollama. `lmstudio`, `ollama`, or `off` for keywords only. |
 | Embedding model | Empty: the embedding model installed in LM Studio or Ollama. |
 
-The plugin needs [Node.js](https://nodejs.org) 18 or later: it downloads the server with `npx` the first time it starts. It runs in Claude Code and Cowork; claude.ai in the browser cannot start a server on your computer.
+**Claude Desktop** is the one that shows these settings as a form. In the app: Settings, Desktop app, Manage next to Extensions, Advanced settings, Install Extension, and choose the file. claude.ai in the browser cannot start a program on your computer.
+
+**Claude Code** and Cowork can install the plugin instead, with no file. It needs [Node.js](https://nodejs.org) 18 or later, and the same settings are on the plugin page:
+
+    /plugin marketplace add multi-medium/inkweave
+    /plugin install inkweave@multi-medium
+
+**ChatGPT.** The desktop app, Codex, and the IDE extension share one setup. ChatGPT in the browser cannot start a local program. With Node.js 18 or later, add this to `~/.codex/config.toml`. In the desktop app: Settings, MCP servers, Add server, STDIO, command `npx`, arguments `-y` and `@multi-medium/inkweave`, then Restart.
+
+```toml
+[mcp_servers.inkweave]
+command = "npx"
+args = ["-y", "@multi-medium/inkweave"]
+```
+
+To choose a folder, add `[mcp_servers.inkweave.env]` with `VAULT_PATH`. The other names are `VAULT_WRITE_SCOPE`, `VAULT_EXCLUDE`, `EMBED_URL` and `EMBED_MODEL`, matching the table.
+
+**Gemini.** The Gemini app cannot start a local program. Gemini CLI can. With Node.js 18 or later:
+
+    gemini mcp add -s user inkweave npx -y @multi-medium/inkweave
+
+Add `-e VAULT_PATH=/path/to/notes` (and the same names as above) when you need a setting other than the default.
 
 #### Search by meaning
 
@@ -42,7 +72,7 @@ Inkweave always searches by keywords. To also search by meaning ("notes about pr
 
 Inkweave finds the model by itself, applies the prefixes that model expects, and embeds your notes in the background. `vault_info` tells you which model it uses. Until a model is available, search says so and keeps working by keywords.
 
-Other clients (Codex, Cursor, VS Code…): see [Connect a client](#connect-a-client).
+Cursor, VS Code and any other client: see [Connect a client](#connect-a-client).
 
 ### What changes compared to what you use today
 
@@ -53,9 +83,9 @@ Other clients (Codex, Cursor, VS Code…): see [Connect a client](#connect-a-cli
 | An Obsidian AI plugin | Locked inside Obsidian, one model, one chat box | Any MCP agent, in your terminal or editor, Obsidian closed |
 | Obsidian REST-API bridges | Obsidian must be running with a plugin | One local binary on a folder of Markdown |
 
-## Install
+## Install the binary
 
-Download the binary for your system from the [Releases page](https://github.com/multi-medium/inkweave/releases), unpack it, and put it on your `PATH`. Or, with Go 1.22 or later:
+The `.tar.gz` and `.zip` archives on the same [Releases page](https://github.com/multi-medium/inkweave/releases) are the program itself, for an app that does not install a `.mcpb`. Unpack the archive for your system and put `inkweave` on your `PATH`. Or, with Go 1.22 or later:
 
 ```bash
 go install github.com/multi-medium/inkweave/cmd/inkweave@latest
@@ -140,15 +170,9 @@ inkweave --version
 
 ## Connect a client
 
-Any MCP client that launches a stdio server can use it. With Node.js installed, `npx -y @multi-medium/inkweave` downloads and starts the server, with no other setup. Codex (`~/.codex/config.toml`):
+Claude Desktop, Claude Code, ChatGPT and Gemini CLI are covered in [Install](#install). Any other MCP client that launches a stdio server can use the same program. With Node.js installed, `npx -y @multi-medium/inkweave` downloads and starts it.
 
-```toml
-[mcp_servers.inkweave]
-command = "npx"
-args = ["-y", "@multi-medium/inkweave"]
-```
-
-The examples below run a binary you downloaded or built, and use placeholders. Point `--vault` at your notes, and `command` at the binary you built.
+The examples below run a binary you downloaded or built. Point `--vault` at your notes, and `command` at that binary.
 
 Claude Code:
 
@@ -160,7 +184,7 @@ claude mcp add notes -- "$PWD/inkweave" \
   --write-scope "Inbox,Drafts"
 ```
 
-A generic `mcp.json` (Claude Desktop, Cursor, and others use the same shape):
+A generic `mcp.json` (Cursor, VS Code, and others use the same shape):
 
 ```json
 {

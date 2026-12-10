@@ -51,10 +51,10 @@ jobs:
         with:
           node-version: "lts/*"
           registry-url: "https://registry.npmjs.org"
-      - name: Build and attach the MCPB bundle
+      - name: Build and attach the MCPB bundles
         run: |
-          scripts/pack-mcpb.sh "$GITHUB_REF_NAME" dist/inkweave.mcpb
-          gh release upload "$GITHUB_REF_NAME" dist/inkweave.mcpb --clobber
+          scripts/pack-mcpb.sh "$GITHUB_REF_NAME" dist
+          gh release upload "$GITHUB_REF_NAME" dist/inkweave-*.mcpb --clobber
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish the npm package
@@ -85,12 +85,21 @@ jobs:
         run: |
           set -euo pipefail
           tag="$GITHUB_REF_NAME"
-          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/inkweave.mcpb"
-          curl --fail --location --silent --show-error --output inkweave.mcpb "$url"
-          sha="$(sha256sum inkweave.mcpb | cut -d' ' -f1)"
-          jq --arg v "${tag#v}" --arg u "$url" --arg s "$sha" \
-            '.version = $v | .packages[0].identifier = $u | .packages[0].fileSha256 = $s' \
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}"
+          shas='{}'
+          for name in $(jq -r '.packages[].identifier | split("/") | last' server.json); do
+            curl --fail --location --silent --show-error --output "$name" "$base/$name"
+            sha="$(sha256sum "$name" | cut -d' ' -f1)"
+            shas="$(jq --arg n "$name" --arg s "$sha" '. + {($n): $s}' <<<"$shas")"
+          done
+          jq --arg v "${tag#v}" --arg base "$base" --argjson shas "$shas" \
+            '.version = $v
+             | .packages |= map(
+                 .identifier |= ($base + "/" + (split("/") | last))
+                 | .fileSha256 = $shas[(.identifier | split("/") | last)]
+               )' \
             server.json > server.tmp && mv server.tmp server.json
+          jq -e '[.packages[].fileSha256] | all(test("^[a-f0-9]{64}$")) and all(. != ("0" * 64))' server.json >/dev/null
       - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
       - name: Download and verify mcp-publisher
         run: |

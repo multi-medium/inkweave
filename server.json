@@ -11,34 +11,80 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/multi-medium/inkweave/releases/download/v0.0.0/inkweave.mcpb",
+      "identifier": "https://github.com/multi-medium/inkweave/releases/download/v0.0.0/inkweave-mac-apple-silicon.mcpb",
       "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
-      "transport": {
-        "type": "stdio"
-      },
+      "transport": { "type": "stdio" },
       "environmentVariables": [
-        {
-          "name": "VAULT_PATH",
-          "description": "Folder that contains your Obsidian notes; empty means the vault open in Obsidian",
-          "isRequired": false,
-          "format": "filepath"
-        },
-        {
-          "name": "VAULT_WRITE_SCOPE",
-          "description": "Comma-separated folders the agent may edit; empty means the whole vault",
-          "isRequired": false
-        },
-        {
-          "name": "EMBED_URL",
-          "description": "auto (LM Studio, then Ollama), lmstudio, ollama, off, or an OpenAI-compatible URL",
-          "isRequired": false,
-          "default": "auto"
-        },
-        {
-          "name": "EMBED_MODEL",
-          "description": "Embedding model id; empty picks the one installed",
-          "isRequired": false
-        }
+        { "name": "VAULT_PATH", "description": "Folder that contains your Obsidian notes; empty means the vault open in Obsidian", "isRequired": false, "format": "filepath" },
+        { "name": "VAULT_WRITE_SCOPE", "description": "Comma-separated folders the agent may edit; empty means the whole vault", "isRequired": false },
+        { "name": "VAULT_EXCLUDE", "description": "Comma-separated folders to exclude from search; empty means all folders", "isRequired": false },
+        { "name": "EMBED_URL", "description": "auto (LM Studio, then Ollama), lmstudio, ollama, off, or an OpenAI-compatible URL", "isRequired": false, "default": "auto" },
+        { "name": "EMBED_MODEL", "description": "Embedding model id; empty picks the one installed", "isRequired": false }
+      ]
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/multi-medium/inkweave/releases/download/v0.0.0/inkweave-mac-intel.mcpb",
+      "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "VAULT_PATH", "description": "Folder that contains your Obsidian notes; empty means the vault open in Obsidian", "isRequired": false, "format": "filepath" },
+        { "name": "VAULT_WRITE_SCOPE", "description": "Comma-separated folders the agent may edit; empty means the whole vault", "isRequired": false },
+        { "name": "VAULT_EXCLUDE", "description": "Comma-separated folders to exclude from search; empty means all folders", "isRequired": false },
+        { "name": "EMBED_URL", "description": "auto (LM Studio, then Ollama), lmstudio, ollama, off, or an OpenAI-compatible URL", "isRequired": false, "default": "auto" },
+        { "name": "EMBED_MODEL", "description": "Embedding model id; empty picks the one installed", "isRequired": false }
+      ]
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/multi-medium/inkweave/releases/download/v0.0.0/inkweave-windows.mcpb",
+      "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "VAULT_PATH", "description": "Folder that contains your Obsidian notes; empty means the vault open in Obsidian", "isRequired": false, "format": "filepath" },
+        { "name": "VAULT_WRITE_SCOPE", "description": "Comma-separated folders the agent may edit; empty means the whole vault", "isRequired": false },
+        { "name": "VAULT_EXCLUDE", "description": "Comma-separated folders to exclude from search; empty means all folders", "isRequired": false },
+        { "name": "EMBED_URL", "description": "auto (LM Studio, then Ollama), lmstudio, ollama, off, or an OpenAI-compatible URL", "isRequired": false, "default": "auto" },
+        { "name": "EMBED_MODEL", "description": "Embedding model id; empty picks the one installed", "isRequired": false }
+      ]
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/multi-medium/inkweave/releases/download/v0.0.0/inkweave-windows-arm.mcpb",
+      "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "VAULT_PATH", "description": "Folder that contains your Obsidian notes; empty means the vault open in Obsidian", "isRequired": false, "format": "filepath" },
+        { "name": "VAULT_WRITE_SCOPE", "description": "Comma-separated folders the agent may edit; empty means the whole vault", "isRequired": false },
+        { "name": "VAULT_EXCLUDE", "description": "Comma-separated folders to exclude from search; empty means all folders", "isRequired": false },
+        { "name": "EMBED_URL", "description": "auto (LM Studio, then Ollama), lmstudio, ollama, off, or an OpenAI-compatible URL", "isRequired": false, "default": "auto" },
+        { "name": "EMBED_MODEL", "description": "Embedding model id; empty picks the one installed", "isRequired": false }
+      ]
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/multi-medium/inkweave/releases/download/v0.0.0/inkweave-linux.mcpb",
+      "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "VAULT_PATH", "description": "Folder that contains your Obsidian notes; empty means the vault open in Obsidian", "isRequired": false, "format": "filepath" },
+        { "name": "VAULT_WRITE_SCOPE", "description": "Comma-separated folders the agent may edit; empty means the whole vault", "isRequired": false },
+        { "name": "VAULT_EXCLUDE", "description": "Comma-separated folders to exclude from search; empty means all folders", "isRequired": false },
+        { "name": "EMBED_URL", "description": "auto (LM Studio, then Ollama), lmstudio, ollama, off, or an OpenAI-compatible URL", "isRequired": false, "default": "auto" },
+        { "name": "EMBED_MODEL", "description": "Embedding model id; empty picks the one installed", "isRequired": false }
+      ]
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/multi-medium/inkweave/releases/download/v0.0.0/inkweave-linux-arm.mcpb",
+      "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "VAULT_PATH", "description": "Folder that contains your Obsidian notes; empty means the vault open in Obsidian", "isRequired": false, "format": "filepath" },
+        { "name": "VAULT_WRITE_SCOPE", "description": "Comma-separated folders the agent may edit; empty means the whole vault", "isRequired": false },
+        { "name": "VAULT_EXCLUDE", "description": "Comma-separated folders to exclude from search; empty means all folders", "isRequired": false },
+        { "name": "EMBED_URL", "description": "auto (LM Studio, then Ollama), lmstudio, ollama, off, or an OpenAI-compatible URL", "isRequired": false, "default": "auto" },
+        { "name": "EMBED_MODEL", "description": "Embedding model id; empty picks the one installed", "isRequired": false }
       ]
     }
   ]

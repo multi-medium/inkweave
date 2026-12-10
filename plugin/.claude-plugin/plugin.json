@@ -1,6 +1,6 @@
 {
   "name": "inkweave",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Let Claude search, read and safely edit your Obsidian notes, locally, without flooding its context window.",
   "author": {
     "name": "MultiMedium",
@@ -57,7 +57,7 @@
         "-y",
         "--prefix",
         "${CLAUDE_PLUGIN_ROOT}",
-        "@multi-medium/inkweave@0.3.3"
+        "@multi-medium/inkweave@0.3.4"
       ],
       "env": {
         "CLAUDE_PLUGIN_OPTION_VAULT_PATH": "${user_config.vault_path}",

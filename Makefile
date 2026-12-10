@@ -15,7 +15,7 @@ fmt:
 	gofmt -w .
 
 mcpb:
-	scripts/pack-mcpb.sh $(VERSION) dist/inkweave.mcpb
+	scripts/pack-mcpb.sh $(VERSION) dist
 
 npm:
 	scripts/pack-npm.sh $(VERSION) dist/npm
