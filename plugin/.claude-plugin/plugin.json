@@ -53,7 +53,7 @@
   "mcpServers": {
     "inkweave": {
       "command": "npx",
-      "args": ["-y", "@multi-medium/inkweave@latest"],
+      "args": ["-y", "@multi-medium/inkweave@0.3.2"],
       "env": {
         "CLAUDE_PLUGIN_OPTION_VAULT_PATH": "${user_config.vault_path}",
         "CLAUDE_PLUGIN_OPTION_WRITE_SCOPE": "${user_config.write_scope}",
